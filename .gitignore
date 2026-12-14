@@ -51,3 +51,6 @@ temp/
 .env.test.local
 .env.production.local
 prd.txt
+
+output/playwright/
+.playwright-cli/

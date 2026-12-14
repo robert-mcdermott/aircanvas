@@ -1,168 +1,55 @@
-# Usage Guide
+# Presenting with AirCanvas
 
-## Getting Started
+## Set up a call
 
-### 1. Camera Setup
-- Position yourself **2-3 feet** from your camera
-- Ensure **good lighting** - avoid backlighting
-- **Face the camera** directly for best hand tracking
-- Keep your **hands visible** in the camera frame
+1. Run `npm start` and open [the studio](http://127.0.0.1:8000). Click **Start camera**. In **Settings**, choose the physical webcam. Selecting OBS Virtual Camera here could create a video feedback loop.
+2. Pick a capture layout. For one screen, **Present** or **F** hides the controls and requests full screen. For a private toolbar, choose **Settings → Open OBS output** and capture the **AirCanvas Output** window. Double-click that window or press **F** inside it for full screen.
+3. In OBS, add a window capture of the chosen browser window. On Mac, use [macOS Screen Capture](https://obsproject.com/kb/macos-screen-capture-source) with **Window Capture** as the method. Turn off **Show cursor**. If necessary, enable the option to show full-screen and hidden windows. Crop any remaining browser chrome and fit the image to the scene.
+4. Check the OBS preview. Use a landscape studio close to the output aspect ratio, ideally 16:9. The separate output fills its window by cropping the edges when aspect ratios differ. Keep important marks away from the edges.
+5. In OBS, click [Start Virtual Camera](https://obsproject.com/kb/virtual-camera-guide). In [Teams device settings](https://support.microsoft.com/en-us/teams/calls-devices/manage-your-call-settings-in-microsoft-teams), choose **OBS Virtual Camera** under **Video settings → Camera**. Keep your usual microphone selected. Turn off Teams backgrounds and blur if they obscure ink.
+6. Type a short label like TEST and check that it reads correctly in OBS. AirCanvas mirrors the webcam by default and keeps lettering readable. Avoid flipping the entire image in OBS. If only your Teams preview reads backward, check the Teams self-view mirror setting.
 
-### 2. Initial Setup
-1. Open `index.html` in your web browser
-2. **Allow camera access** when prompted
-3. Wait for hand tracking to initialize (2-3 seconds)
-4. You should see a red circle following your index finger
+Keep the studio open and visible for hand processing. Focus the studio for tool shortcuts. The separate window follows the studio's background, ink and reactions. It excludes menus, editor controls and the hand reticle. Live strokes and recognized letters are visible as you work. Typed labels appear in the separate window when committed.
 
-### 3. Opening the Toolbox
-- **Point** at the 🎨 icon on the right side of the screen
-- **Hold your drawing gesture** for 1 second to expand the toolbox
-- The toolbox will slide out with all available tools
+For a normal camera shot, press **C** to clear ink and **G** to pause active tracking. When finished, stop the OBS virtual camera and click **Stop camera** in AirCanvas. Closing the output window alone leaves the studio running.
 
-## Gesture Modes Explained
+## Get steadier ink
 
-### 👆 Point Up (Recommended for Beginners)
-- **How**: Point your index finger straight up (vertical)
-- **Best for**: General drawing, presentations
-- **Stability**: Medium
-- **Precision**: Medium
+Use one hand with the wrist and fingertips visible against a contrasting background. Keep the hand roughly parallel to the camera and leave room around the edges of the shot. Use **Gestures** to change the input method.
 
-### ✊ Fist+Index (Most Stable)
-- **How**: Make a fist, extend only your index finger
-- **Best for**: Precise drawing, professional presentations
-- **Stability**: High
-- **Precision**: High
+| Method | Start drawing | Stop drawing |
+| --- | --- | --- |
+| Pinch | Touch thumb and index finger | Separate the fingertips |
+| Point | Extend only your index finger | Open your hand |
+| Space key | Aim with your index finger and hold Space | Release Space |
 
-### 🤏 Pinch (Most Precise)
-- **How**: Bring thumb and index finger close together
-- **Best for**: Detailed work, fine lines
-- **Stability**: Medium
-- **Precision**: Very High
+For precise starts and stops, try **Space key** first. Turn up stabilization for shaky lines or turn it down if the ink lags behind your hand. In Pinch or Space key mode, enable **Point to select tools** to choose a toolbar item or color by holding your index finger over it for about a second. Move away before selecting again. This works with the studio controls visible.
 
-### ✌️ Peace Sign (Most Distinctive)
-- **How**: Extend index and middle fingers (peace sign)
-- **Best for**: Clear gesture recognition, avoiding accidents
-- **Stability**: High
-- **Precision**: Medium
+## Diagrams and writing
 
-### ⏱️ Dwell (Most Natural)
-- **How**: Point anywhere and hold still for 0.5 seconds
-- **Best for**: Continuous drawing, natural flow
-- **Stability**: Very High
-- **Precision**: Medium
+- **Pen** smooths ink. Finish a shape in one continuous stroke. For a single-stroke arrow, draw the shaft to the tip, one wing, back to the tip, then the other wing. Turn off **Settings → Smart shapes** for freehand sketches.
+- **Shapes** lets you drag out arrows, lines, rectangles, ellipses and triangles. Hold Shift while dragging with a mouse for a square or circle. **Fill shapes** adds a translucent interior.
+- **Text** places a typed label. Click or pinch at the starting position, type and press Enter. Esc cancels. Choose a stroke size before placing a label to change the text size.
+- **Air writing** uses printed A–Z or 0–9. Make the strokes of one character close together in time. The bar below the word counts down until recognition. Pause for the letter to appear, then start the next one. You can reuse the same part of the camera frame. The label starts at the first character.
+- Adjust **Letter pause** if a character is split or two letters merge. Use Backspace to remove a stroke or the last character, or edit the word field. Click **Space** to separate words, especially when the keyboard space bar controls drawing. Press Enter or click the checkmark to place the label. Switching to another tool also commits it.
+- Letter recognition is a best guess from stroke geometry. It does not read cursive or continuous sentences. For names, equations and longer labels, use **Text**.
+- **Move** drags a mark. **Eraser** removes whole marks. **Undo** reverses a clear. Changing backgrounds carries over your marks and starts a fresh undo history. The demo illustration stays with the demo scene.
+- **Laser pointer** creates a fading trail. With gesture effects enabled, hold a peace sign for confetti or a thumbs-up for likes for about a second. Relax the pose before repeating.
 
-## Two-Hand Control
+## Studio shortcuts
 
-### Purpose
-The non-drawing hand acts as a "safety switch" - you can only draw when it's in the correct position.
+| Keys | Action |
+| --- | --- |
+| F / Esc | Toggle presentation / exit presentation |
+| G | Pause or resume hand tracking with the camera on |
+| P / H / L | Pen / highlighter / laser |
+| S | Shapes, then cycle the shape |
+| T / W | Typed label / air writing |
+| V / E | Move / eraser |
+| 1–7 | Pick a color from left to right |
+| Z / Y | Undo / redo |
+| C | Clear the canvas |
+| B / K | Confetti / likes |
+| ? | Show or hide shortcuts |
 
-### How It Works
-1. **Control Hand** (non-drawing): Make a **fist** to enable drawing
-2. **Drawing Hand**: Use your selected gesture to draw
-3. **Stop Drawing**: Open your control hand to disable drawing
-
-### Benefits
-- **Prevents accidents** while moving your drawing hand
-- **Professional control** for presentations
-- **Natural flow** - grip to draw, release to stop
-
-### Visual Feedback
-- **🟢 Green indicator**: Both hands ready - drawing enabled
-- **🔴 Red indicator**: Control hand not ready - drawing disabled
-
-## Tool Selection
-
-### Dwell-Based Selection
-1. **Point** at any tool in the toolbox
-2. **Blue glow** appears when you're close enough
-3. **Hold your drawing gesture** for 1 second
-4. **Progress ring** shows countdown
-5. **Tool activates** with confirmation animation
-
-### Available Tools
-
-#### Brush Sizes
-- **Small (2px)**: Fine details, text
-- **Medium (5px)**: General drawing
-- **Large (10px)**: Bold strokes
-- **Extra Large (20px)**: Highlighting, emphasis
-
-#### Colors
-- **Black**: Default, professional
-- **Red**: Emphasis, corrections
-- **Green**: Positive feedback, checkmarks
-- **Blue**: Information, neutral
-- **Yellow**: Highlighting, attention
-- **Magenta**: Creative, artistic
-- **Cyan**: Cool tones, technical
-- **White**: Contrast, highlights
-
-#### Shapes
-- **Square**: Perfect squares, boxes
-- **Rectangle**: Flexible rectangles
-- **Circle**: Perfect circles, dots
-- **Ellipse**: Ovals, curved shapes
-- **Triangle**: Arrows, pointers
-- **Line**: Connections, underlines
-
-### Shape Drawing
-1. **Select shape** from toolbox
-2. **Choose fill/outline** mode
-3. **Start gesture** at one corner
-4. **Drag** to opposite corner
-5. **Release gesture** to complete
-
-## Troubleshooting
-
-### Hand Tracking Issues
-
-**Problem**: Red circle doesn't appear
-- **Solution**: Check camera permissions in browser
-- **Solution**: Ensure good lighting
-- **Solution**: Refresh the page
-
-**Problem**: Tracking is jumpy or inconsistent
-- **Solution**: Improve lighting (avoid shadows)
-- **Solution**: Clean camera lens
-- **Solution**: Move closer to camera (2-3 feet optimal)
-
-**Problem**: Wrong hand is detected as drawing hand
-- **Solution**: Hide non-drawing hand briefly
-- **Solution**: Make drawing gesture more obvious
-- **Solution**: Restart application
-
-### Drawing Issues
-
-**Problem**: Can't draw even with green indicator
-- **Solution**: Check if "Drawing" toggle is ON
-- **Solution**: Verify gesture mode selection
-- **Solution**: Try different gesture mode
-
-**Problem**: Accidental drawing while moving
-- **Solution**: Enable "Two-Hand Control"
-- **Solution**: Keep control hand open when moving
-- **Solution**: Use "Drawing" toggle to disable temporarily
-
-**Problem**: Tools won't select
-- **Solution**: Hold gesture steady for full 1 second
-- **Solution**: Point closer to tool (blue glow should appear)
-- **Solution**: Try expanding toolbox first
-
-### Performance Issues
-
-**Problem**: Slow or laggy response
-- **Solution**: Close other browser tabs
-- **Solution**: Use Chrome or Edge for best performance
-- **Solution**: Reduce camera resolution in browser settings
-- **Solution**: Ensure good computer ventilation
-
-## Best Practices
-
-### For Presentations
-1. **Practice** your preferred gesture beforehand
-2. **Test lighting** in your presentation space
-3. **Keep toolbox collapsed** when not needed
-4. **Use bold colors** for visibility
-5. **Draw slowly** for smooth lines
-
-
+On a touchscreen, tap with two fingers to exit presentation mode. The camera is optional for mouse, pen and touch input. If tracking cannot start, try an updated desktop Chrome or Edge browser, allow camera access and check that another app is not holding the device.

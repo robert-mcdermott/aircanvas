@@ -1,95 +1,163 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Air Canvas</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <div id="app">
-        <div id="video-container">
-            <video id="video" autoplay muted playsinline></video>
-            <canvas id="drawing-canvas"></canvas>
-        </div>
-        
-        <div id="toolbox" class="toolbox">
-            <div id="toolbox-toggle" class="toolbox-toggle">🎨</div>
-            <div id="toolbox-content" class="toolbox-content">
-                <div class="tool-section">
-                    <h3>Brush Size</h3>
-                    <div class="brush-sizes">
-                        <div class="brush-size" data-size="2"></div>
-                        <div class="brush-size active" data-size="5"></div>
-                        <div class="brush-size" data-size="10"></div>
-                        <div class="brush-size" data-size="20"></div>
-                    </div>
-                </div>
-                
-                <div class="tool-section">
-                    <h3>Colors</h3>
-                    <div class="color-palette">
-                        <div class="color active" data-color="#000000" style="background: #000000;"></div>
-                        <div class="color" data-color="#ff0000" style="background: #ff0000;"></div>
-                        <div class="color" data-color="#00ff00" style="background: #00ff00;"></div>
-                        <div class="color" data-color="#0000ff" style="background: #0000ff;"></div>
-                        <div class="color" data-color="#ffff00" style="background: #ffff00;"></div>
-                        <div class="color" data-color="#ff00ff" style="background: #ff00ff;"></div>
-                        <div class="color" data-color="#00ffff" style="background: #00ffff;"></div>
-                        <div class="color" data-color="#ffffff" style="background: #ffffff;"></div>
-                    </div>
-                </div>
-                
-                <div class="tool-section">
-                    <h3>Shapes</h3>
-                    <div class="shapes">
-                        <div class="shape" data-shape="square">⬜</div>
-                        <div class="shape" data-shape="rectangle">▭</div>
-                        <div class="shape" data-shape="circle">⚪</div>
-                        <div class="shape" data-shape="ellipse">🥚</div>
-                        <div class="shape" data-shape="triangle">🔺</div>
-                        <div class="shape" data-shape="line">📏</div>
-                    </div>
-                    <div class="fill-toggle">
-                        <button id="fill-toggle" class="toggle-btn active" data-mode="fill">🎨 Fill</button>
-                    </div>
-                </div>
-                
-                <div class="tool-section">
-                    <h3>Tools</h3>
-                    <div class="tools">
-                        <button id="brush-tool" class="tool active">🖌️ Brush</button>
-                        <button id="eraser-tool" class="tool">🧹 Eraser</button>
-                        <button id="clear-tool" class="tool">🗑️ Clear</button>
-                    </div>
-                </div>
-                
-                <div class="tool-section">
-                    <h3>Controls</h3>
-                    <div class="toggle-row">
-                        <button id="drawing-toggle" class="toggle-btn-compact active" data-enabled="true">✏️ ON</button>
-                        <button id="two-hand-toggle" class="toggle-btn-compact active" data-enabled="true">🤝 ON</button>
-                    </div>
-                </div>
-                
-                <div class="tool-section">
-                    <h3>Gesture Mode</h3>
-                    <div class="gesture-modes">
-                        <button class="gesture-mode active" data-mode="point-up">👆 Point Up</button>
-                        <button class="gesture-mode" data-mode="fist-index">✊ Fist+Index</button>
-                        <button class="gesture-mode" data-mode="pinch">🤏 Pinch</button>
-                        <button class="gesture-mode" data-mode="peace">✌️ Peace Sign</button>
-                        <button class="gesture-mode" data-mode="dwell">⏱️ Dwell</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
-    <script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#131518" />
+    <title>AirCanvas — Live drawing studio</title>
+    <link rel="icon" href="./assets/mark.svg" />
+    <link rel="preload" href="./assets/demo.webp" as="image" />
+    <link rel="preload" href="./assets/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="stage" aria-label="Drawing studio">
+      <img id="demo" src="./assets/demo.webp" alt="Demo presenter" draggable="false" />
+      <video id="camera" muted autoplay playsinline hidden></video>
+      <div id="shade"></div>
+      <canvas id="ink" aria-label="Drawing canvas"></canvas>
+      <canvas id="effects" aria-hidden="true"></canvas>
+      <input
+        id="editor"
+        aria-label="Text label"
+        maxlength="80"
+        autocomplete="off"
+        spellcheck="false"
+        hidden
+      />
+      <div id="ui">
+        <header>
+          <div class="brand"><img src="./assets/mark.svg" alt="" />AirCanvas</div>
+          <div class="rule"></div>
+          <button id="source" data-panel="scenes" aria-label="Choose scene">
+            <i></i><span>Demo scene</span><svg data-icon="chevron-down"></svg>
+          </button>
+          <div class="spacer"></div>
+          <button id="start" class="glass" aria-label="Start camera">
+            <svg data-icon="video"></svg><span>Start camera</span>
+          </button>
+          <button id="settingsButton" class="glass icon" data-panel="settings" aria-label="Settings">
+            <svg data-icon="settings"></svg>
+          </button>
+          <button id="present" aria-label="Present" title="Clean full screen (F)">
+            <svg data-icon="maximize"></svg><span>Present</span>
+          </button>
+        </header>
+        <aside class="glass" id="toolbar" aria-label="Drawing tools"></aside>
+        <footer>
+          <button id="gestureButton" class="glass" data-panel="gestures" aria-label="Gestures">
+            <svg data-icon="hand"></svg><span>Gestures</span><svg data-icon="chevron-up"></svg>
+          </button>
+          <section id="palette" class="glass" aria-label="Colors and stroke sizes">
+            <div id="colors"></div>
+            <div class="rule"></div>
+            <div id="sizes"></div>
+          </section>
+          <button id="helpButton" class="glass" data-panel="help" aria-label="Shortcuts">
+            <svg data-icon="keyboard"></svg><span>Shortcuts</span>
+          </button>
+        </footer>
+        <section class="panel glass" id="scenes" hidden>
+          <h2>Background</h2>
+          <button id="useDemo"><svg data-icon="image"></svg>Demo scene</button>
+          <button id="board"><svg data-icon="grid-2x2"></svg>Blackboard</button>
+          <button id="useCamera"><svg data-icon="video"></svg>Camera</button>
+        </section>
+        <section class="panel glass" id="settings" hidden>
+          <h2>Studio settings</h2>
+          <label
+            >Camera<select id="devices">
+              <option value="">Default camera</option>
+            </select></label
+          >
+          <label>Mirror camera<input type="checkbox" id="mirror" checked /></label>
+          <label>Dim background<input type="range" min="0" max="80" value="0" id="dim" /></label>
+          <hr />
+          <label>Smart shapes<input type="checkbox" id="smart" checked /></label>
+          <p>Turn rough lines, arrows, circles, rectangles and triangles into clean shapes with the pen.</p>
+          <label>Ink glow<input type="checkbox" id="glow" checked /></label>
+          <button id="output"><svg data-icon="monitor"></svg>Open OBS output</button>
+          <p>Capture the clean window in OBS. Keep the controls here.</p>
+          <button id="save"><svg data-icon="download"></svg>Save frame as PNG</button>
+        </section>
+        <section class="panel glass" id="gestures" hidden>
+          <h2>Gestures</h2>
+          <label>Hand tracking<input type="checkbox" id="tracking" /></label>
+          <p id="trackingStatus" role="status">Turn on your camera to use gestures.</p>
+          <label
+            >Draw with<select id="method">
+              <option value="pinch">Pinch</option>
+              <option value="point">Point</option>
+              <option value="space">Space key</option>
+            </select></label
+          >
+          <p id="how"></p>
+          <label id="dwellLabel">Point to select tools<input id="dwell" type="checkbox" /></label>
+          <p id="dwellHelp" hidden>Hold your index finger over a tool or color for a moment to select it.</p>
+          <label>Stabilization<input id="steady" type="range" min="0" max="100" value="55" /></label>
+          <hr />
+          <label>Gesture effects<input type="checkbox" id="reactions" checked /></label>
+          <p>Hold a peace sign for confetti or a thumbs-up for a burst of likes.</p>
+          <div class="row">
+            <button id="confetti"><svg data-icon="party-popper"></svg>Confetti</button>
+            <button id="like"><svg data-icon="thumbs-up"></svg>Likes</button>
+          </div>
+        </section>
+        <section class="panel glass" id="shapes" hidden>
+          <h2>Shapes</h2>
+          <div id="shapeChoices"></div>
+          <p>Hold Shift for a square or circle.</p>
+          <label>Fill shapes<input id="fill" type="checkbox" /></label>
+        </section>
+        <section class="panel glass" id="writing" hidden>
+          <h2>Air writing</h2>
+          <p>
+            Print one capital letter at a time. Pause between letters to turn strokes into type. Edit the
+            result before placing it.
+          </p>
+          <label
+            >Recognize<select id="alphabet">
+              <option value="letters">A – Z</option>
+              <option value="numbers">0 – 9</option>
+            </select></label
+          >
+          <label
+            >Letter pause<select id="delay">
+              <option value="550">Short</option>
+              <option value="950" selected>Medium</option>
+              <option value="1500">Long</option>
+            </select></label
+          >
+        </section>
+        <section id="wordBar" class="glass" hidden>
+          <span id="timer"></span>
+          <input
+            id="word"
+            aria-label="Recognized word"
+            placeholder="Print A–Z"
+            maxlength="40"
+            autocomplete="off"
+          />
+          <button id="space" title="Add space">Space</button>
+          <button id="accept" class="accent" aria-label="Place text" title="Place text (Enter)">
+            <svg data-icon="check"></svg>
+          </button>
+          <button id="cancel" class="icon" aria-label="Discard text"><svg data-icon="x"></svg></button>
+        </section>
+        <section class="panel glass" id="help" hidden>
+          <h2>Shortcuts</h2>
+          <div id="commands"></div>
+          <hr />
+          <p>
+            Present hides all controls. Press F or Esc to return. On touchscreens, tap with two fingers to
+            exit.
+          </p>
+          <p>For calls, capture this window in OBS and select OBS Virtual Camera in Teams.</p>
+        </section>
+        <div id="tip" role="tooltip" hidden></div>
+        <div id="toast" class="glass" role="status" hidden></div>
+      </div>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
 </html>
