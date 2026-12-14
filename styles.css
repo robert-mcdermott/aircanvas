@@ -750,3 +750,103 @@ p:last-child {
   transform: scaleX(0);
   transform-origin: left;
 }
+.keyed #ui {
+  background: none;
+}
+#keyDetails .row {
+  font-size: 13px;
+  margin: 4px 0 7px;
+}
+#keyHex {
+  margin-left: auto;
+  font-family: monospace;
+  user-select: text;
+}
+#keySwatch,
+#customKey {
+  width: 34px;
+  height: 26px;
+  border: 1px solid #ffffff36;
+  border-radius: 7px;
+  padding: 2px;
+}
+#customKey {
+  cursor: pointer;
+}
+#avatarButton.selected,
+#avatarButton.selected:hover {
+  color: var(--mint);
+  border-color: #60f5cf6e;
+  background: #112d2bf2;
+}
+#avatarPanel {
+  right: var(--edge);
+  top: calc(var(--edge) + 54px);
+  width: 286px;
+}
+#faceStatus {
+  color: var(--mint);
+  font-weight: 600;
+}
+#avatarPanel #connectAvatar,
+#calibrate:enabled {
+  background: var(--mint);
+  color: #092921;
+  justify-content: center;
+}
+#privacy {
+  margin-top: 10px;
+}
+#calibrate {
+  justify-content: center;
+  margin-bottom: 5px;
+}
+#calibrate:disabled,
+#calibrate:disabled + p {
+  display: none;
+}
+#avatarPanel > .row:has(button[hidden]) {
+  display: none;
+}
+@media (max-width: 890px) {
+  #avatarButton span,
+  #start span {
+    display: none;
+  }
+  #avatarButton,
+  #start {
+    width: 42px;
+    padding: 0;
+  }
+}
+@media (max-width: 575px) {
+  header .brand {
+    font-size: 0;
+  }
+  #avatarButton,
+  #start {
+    width: 35px;
+  }
+  #avatarPanel {
+    max-height: calc(100% - 175px);
+  }
+}
+@media (max-width: 350px) {
+  header .brand {
+    display: none;
+  }
+}
+@media (max-width: 710px) and (orientation: portrait) {
+  #avatarPanel {
+    top: auto;
+    bottom: 104px;
+    max-height: 32vh;
+    max-width: calc(100vw - 88px);
+    padding: 13px;
+  }
+  #avatarPanel .row button {
+    font-size: 13px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+}

@@ -40,7 +40,23 @@ export class Dwell {
 }
 
 export function preferences() {
-  for (const id of ['mirror', 'method', 'steady', 'reactions', 'dwell', 'smart', 'glow', 'delay']) {
+  for (const id of [
+    'mirror',
+    'method',
+    'steady',
+    'reactions',
+    'dwell',
+    'smart',
+    'glow',
+    'delay',
+    'avatarOffset',
+    'avatarSize',
+    'strength',
+    'coat',
+    'backdrop',
+    'customKey',
+    'economy',
+  ]) {
     const input = document.getElementById(id)
     const key = 'aircanvas.' + id
     try {

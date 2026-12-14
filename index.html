@@ -7,13 +7,20 @@
     <title>AirCanvas — Live drawing studio</title>
     <link rel="icon" href="./assets/mark.svg" />
     <link rel="preload" href="./assets/demo.webp" as="image" />
-    <link rel="preload" href="./assets/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="./assets/caveat-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main id="stage" aria-label="Drawing studio">
       <img id="demo" src="./assets/demo.webp" alt="Demo presenter" draggable="false" />
-      <video id="camera" muted autoplay playsinline hidden></video>
+      <video disablepictureinpicture id="camera" muted autoplay playsinline hidden></video>
+      <canvas id="avatar" aria-label="Animated fox" hidden></canvas>
       <div id="shade"></div>
       <canvas id="ink" aria-label="Drawing canvas"></canvas>
       <canvas id="effects" aria-hidden="true"></canvas>
@@ -33,6 +40,9 @@
             <i></i><span>Demo scene</span><svg data-icon="chevron-down"></svg>
           </button>
           <div class="spacer"></div>
+          <button id="avatarButton" class="glass" aria-label="Avatar" data-panel="avatarPanel">
+            <svg data-icon="fox"></svg><span>Avatar</span>
+          </button>
           <button id="start" class="glass" aria-label="Start camera">
             <svg data-icon="video"></svg><span>Start camera</span>
           </button>
@@ -60,8 +70,55 @@
         <section class="panel glass" id="scenes" hidden>
           <h2>Background</h2>
           <button id="useDemo"><svg data-icon="image"></svg>Demo scene</button>
+          <button id="useAvatar"><svg data-icon="fox"></svg>Avatar</button>
           <button id="board"><svg data-icon="grid-2x2"></svg>Blackboard</button>
           <button id="useCamera"><svg data-icon="video"></svg>Camera</button>
+        </section>
+        <section class="panel glass" id="avatarPanel" hidden>
+          <h2>Fox avatar</h2>
+          <p id="faceStatus" role="status">Camera off</p>
+          <div class="row">
+            <button id="connectAvatar"><svg data-icon="video"></svg>Track me</button>
+            <button id="tryMotion">Try motion</button>
+          </div>
+          <p id="privacy">Your video stays hidden. Only the avatar and annotations go to OBS.</p>
+          <button id="calibrate" disabled><svg data-icon="focus"></svg>Set neutral pose</button>
+          <p>Look straight ahead with a relaxed face, then set your neutral pose.</p>
+          <hr />
+          <label
+            >Coat<select id="coat">
+              <option value="ember">Ember</option>
+              <option value="frost">Arctic</option>
+              <option value="dusk">Midnight</option>
+            </select></label
+          >
+          <label
+            >Backdrop<select id="backdrop">
+              <option value="night">Moonrise</option>
+              <option value="dusk">Sunset</option>
+              <option value="studio">Studio</option>
+              <optgroup label="OBS Chroma Key">
+                <option value="#00ff00">Chroma Green</option>
+                <option value="#0099ff">Chroma Blue</option>
+                <option value="#ff00ff">Chroma Magenta</option>
+                <option value="custom">Custom color</option>
+              </optgroup>
+            </select></label
+          >
+          <div id="keyDetails" hidden>
+            <div class="row">
+              <span>OBS key color</span>
+              <output id="keyHex" for="backdrop customKey"></output>
+              <i id="keySwatch" aria-hidden="true"></i>
+              <input type="color" id="customKey" aria-label="Custom key color" value="#00ff00" />
+            </div>
+            <p>Match this color in the OBS Chroma Key filter. Background dimming is paused.</p>
+          </div>
+          <label>Size<input type="range" id="avatarSize" min="60" max="125" value="100" /></label>
+          <label>Position<input type="range" id="avatarOffset" min="-30" max="30" value="0" /></label>
+          <label>Expression<input type="range" id="strength" min="40" max="200" value="110" /></label>
+          <label>Low power<input type="checkbox" id="economy" /></label>
+          <p>Reduce frame rate and turn off shoulder and elbow tracking.</p>
         </section>
         <section class="panel glass" id="settings" hidden>
           <h2>Studio settings</h2>

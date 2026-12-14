@@ -24,7 +24,7 @@ export class Output {
     doc.head.append(style)
     const stage = doc.createElement('main')
     doc.body.append(stage)
-    for (const id of ['demo', 'camera', 'shade', 'ink', 'effects']) {
+    for (const id of ['demo', 'camera', 'avatar', 'shade', 'ink', 'effects']) {
       stage.append(document.getElementById(id).cloneNode(false))
     }
     const video = doc.getElementById('camera')
@@ -60,14 +60,18 @@ export class Output {
   }
   background() {
     if (!this.active()) return
-    for (const id of ['camera', 'demo', 'shade']) {
+    for (const id of ['camera', 'avatar', 'demo', 'shade']) {
       const source = document.getElementById(id)
       const target = this.doc.getElementById(id)
       target.hidden = source.hidden
       target.className = source.className
       target.style.opacity = source.style.opacity
       target.style.objectPosition = getComputedStyle(source).objectPosition
-      if (id === 'camera' && target.srcObject !== source.srcObject) target.srcObject = source.srcObject
+      if (id === 'camera') {
+        const stream = source.hidden ? null : source.srcObject
+        if (target.srcObject !== stream) target.srcObject = stream
+      }
+      if (id === 'avatar' && !source.hidden) this.copy('avatar')
     }
   }
   copy(id) {

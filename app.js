@@ -1,6 +1,8 @@
 import { bounds, clamp, distance, recognizeShape } from './src/geometry.js'
 import { paint, hit, makeItem, moved, History } from './src/ink.js'
 import { recognizeLetter } from './src/letters.js'
+import { Avatar } from './src/avatar.js'
+import { drawingFirst } from './src/rig.js'
 import { HandInput, track } from './src/hands.js'
 import { Dwell, preferences } from './src/controls.js'
 import { Output } from './src/output.js'
@@ -26,6 +28,7 @@ const sizes = [3, 6, 11, 18]
 const dwell = new Dwell()
 preferences()
 const output = new Output()
+const avatar = new Avatar(output)
 const fx = effects($('effects').getContext('2d'), Object.values(colors), output)
 const tools = {
   move: ['Move', 'mouse-pointer-2', 'V'],
@@ -231,6 +234,7 @@ function resize() {
   previousWidth = innerWidth
   previousHeight = innerHeight
   fx.cursor(null)
+  avatar.resize()
   output.layout()
   output.background()
   render()
@@ -467,7 +471,13 @@ function resetHand() {
   hand.reset()
   fx.cursor(null)
 }
-function handFrame(landmarks) {
+let wrist
+function handFrame(results) {
+  const hands = drawingFirst(results, wrist)
+  const landmarks = hands[0]
+  wrist = landmarks?.[0]
+  if (avatar.active) avatar.setHands(hands)
+
   const status = landmarks ? 'Hand detected' : 'Ready · Raise one hand into view'
   if ($('trackingStatus').textContent !== status) $('trackingStatus').textContent = status
   if (
@@ -497,6 +507,7 @@ function handFrame(landmarks) {
   )
   if (!result) return
   const { pos, down, trigger, show } = result
+  if (avatar.active && pos) avatar.setHands(hands, pos)
   const aiming = !presenting && method !== 'point' && $('dwell').checked && result.pointing && !down && !draft
   dwell.update(aiming ? pos : null)
   if (trigger) fx.burst(trigger, pos)
@@ -510,15 +521,16 @@ function setTracking(on) {
   stopWorker?.()
   stopWorker = undefined
   resetHand()
-  const enabled = on && scene === 'camera'
+  wrist = null
+  avatar.setHands([])
+  const enabled = on && liveCamera()
   $('tracking').checked = enabled
   $('gestureButton').classList.toggle('on', enabled)
-  $('trackingStatus').textContent =
-    scene !== 'camera'
-      ? 'Turn on your camera to use gestures.'
-      : enabled
-        ? 'Loading local tracker…'
-        : 'Tracking paused. Press G to enable.'
+  $('trackingStatus').textContent = !liveCamera()
+    ? 'Turn on your camera to use gestures.'
+    : enabled
+      ? 'Loading local tracker…'
+      : 'Tracking paused. Press G to enable.'
   if (!enabled) {
     spaceHeld = false
     return
@@ -530,13 +542,13 @@ function setTracking(on) {
     notify('Tracking unavailable. Mouse and touch still work.')
   }
   try {
-    stopWorker = track(video, handFrame, failed)
+    stopWorker = track(video, handFrame, failed, { twoHands: avatar.active })
   } catch (error) {
     failed(error)
   }
 }
 $('tracking').onchange = () => {
-  if (scene !== 'camera') startCamera(true)
+  if (!liveCamera()) startCamera(true)
   else setTracking($('tracking').checked)
 }
 $('dwell').onchange = () => {
@@ -559,20 +571,52 @@ $('mirror').onchange = () => {
   resetHand()
 }
 $('mirror').onchange()
-$('dim').oninput = () => {
-  $('shade').style.opacity = $('dim').value / 100
-  output.background()
+function updateBackdrop() {
+  const preset = scene === 'avatar' ? $('backdrop').value : ''
+  const custom = preset === 'custom'
+  const color = custom ? $('customKey').value : preset.startsWith('#') ? preset : ''
+  $('keyDetails').hidden = !color
+  $('keyHex').textContent = color.toUpperCase()
+  $('customKey').hidden = !custom
+  $('keySwatch').hidden = custom
+  $('keySwatch').style.backgroundColor = color
+  // Keep the exact key RGB on every output without losing the user's dim setting.
+  avatar.keyColor = color
+  $('dim').disabled = !!color
+  $('shade').style.opacity = color ? 0 : $('dim').value / 100
+  $('stage').classList.toggle('keyed', !!color)
+}
+for (const id of ['backdrop', 'customKey', 'dim']) {
+  $(id).oninput = () => {
+    updateBackdrop()
+    output.background()
+  }
 }
 
 function stopStream(stream) {
   stream?.getTracks().forEach((track) => track.stop())
 }
-function switchScene(next) {
+function liveCamera() {
+  return (scene === 'camera' || scene === 'avatar') && !!video.srcObject
+}
+function updateCameraButton() {
+  const live = liveCamera()
+  const name = live ? 'Stop camera' : scene === 'avatar' ? 'Track me' : 'Start camera'
+  $('start').innerHTML = icon(live ? 'video-off' : 'video') + '<span>' + name + '</span>'
+  $('start').setAttribute('aria-label', name)
+  $('start').disabled = false
+  $('connectAvatar').disabled = false
+}
+function switchScene(next, keepStream = next === 'camera' || next === 'avatar', gestures = true) {
   showPanel()
   finish()
   cancelWord()
-  if (next !== 'camera') {
-    cameraRequest++
+  cameraRequest++
+  // Detach raw video from both stages synchronously before initializing any rig.
+  video.hidden = true
+  output.background()
+  avatar.stop()
+  if (!keepStream) {
     stopStream(video.srcObject)
     video.srcObject = null
   }
@@ -581,21 +625,22 @@ function switchScene(next) {
     history = new History(next === 'demo' ? [{ type: 'demo' }, ...items] : items)
   }
   scene = next
-  const live = scene === 'camera'
+  const live = liveCamera()
   setTracking(false)
   $('demo').hidden = scene !== 'demo'
-  video.hidden = !live
+  video.hidden = scene !== 'camera'
+  updateBackdrop()
+  if (scene === 'avatar') avatar.activate(live)
   output.background()
   $('source').querySelector('span').textContent = {
     camera: 'Camera on',
+    avatar: live ? 'Avatar live' : 'Avatar preview',
     board: 'Blackboard',
     demo: 'Demo scene',
   }[scene]
   $('source').classList.toggle('live', live)
-  const name = live ? 'Stop camera' : 'Start camera'
-  $('start').innerHTML = icon(live ? 'video-off' : 'video') + '<span>' + name + '</span>'
-  $('start').setAttribute('aria-label', name)
-  $('start').disabled = false
+  updateCameraButton()
+  if (live) setTracking(gestures)
   sync()
   render()
 }
@@ -611,10 +656,11 @@ async function devices() {
   select.value = selected
   if (select.selectedIndex < 0) select.selectedIndex = 0
 }
-async function startCamera(gestures = true) {
+async function startCamera(gestures = true, mode = scene === 'avatar' ? 'avatar' : 'camera') {
   showPanel()
   const request = ++cameraRequest
   $('start').disabled = true
+  $('connectAvatar').disabled = true
   $('start').querySelector('span').textContent = 'Connecting…'
   let stream
   try {
@@ -635,21 +681,20 @@ async function startCamera(gestures = true) {
     video.srcObject = stream
     await video.play()
     if (request !== cameraRequest) return stopStream(stream)
-    switchScene('camera')
+    switchScene(mode, true, gestures)
     stream.getVideoTracks()[0].onended = () => {
       if (video.srcObject !== stream) return
-      switchScene('board')
+      switchScene(scene === 'avatar' ? 'avatar' : 'board', false)
       notify('Camera disconnected. Choose a camera in Settings.')
     }
     devices().catch(() => {})
-    setTracking(gestures)
-    if (gestures) notify($('how').textContent, 4500)
+    if (mode === 'avatar') showPanel('avatarPanel')
+    else if (gestures) notify($('how').textContent, 4500)
   } catch (error) {
     stopStream(stream)
     if (request !== cameraRequest) return
-    if (video.srcObject === stream) switchScene('board')
-    $('start').disabled = false
-    $('start').querySelector('span').textContent = scene === 'camera' ? 'Stop camera' : 'Start camera'
+    if (video.srcObject === stream) switchScene(scene === 'avatar' ? 'avatar' : 'board', false)
+    updateCameraButton()
     $('tracking').checked = !!stopWorker
     const message =
       {
@@ -663,12 +708,20 @@ async function startCamera(gestures = true) {
   }
 }
 $('devices').onchange = () => {
-  if (scene === 'camera') startCamera(!!stopWorker)
+  if (liveCamera()) startCamera(!!stopWorker)
 }
 $('useDemo').onclick = () => switchScene('demo')
 $('board').onclick = () => switchScene('board')
-$('useCamera').onclick = () => startCamera()
-$('start').onclick = () => (scene === 'camera' ? switchScene('board') : startCamera())
+$('useCamera').onclick = () =>
+  liveCamera() ? switchScene('camera', true, !!stopWorker) : startCamera(true, 'camera')
+$('start').onclick = () =>
+  liveCamera() ? switchScene(scene === 'avatar' ? 'avatar' : 'board', false) : startCamera()
+$('connectAvatar').onclick = () => startCamera(true, 'avatar')
+function openAvatar() {
+  if (scene !== 'avatar') switchScene('avatar', true, !liveCamera() || !!stopWorker)
+  showPanel(panel === 'avatarPanel' ? null : 'avatarPanel')
+}
+$('useAvatar').onclick = openAvatar
 for (const id of ['confetti', 'like'])
   $(id).onclick = () => {
     showPanel()
@@ -679,6 +732,8 @@ $('output').onclick = () => {
   if (!output.open()) notify('Allow pop-ups to open the OBS output window.')
 }
 window.addEventListener('pagehide', () => {
+  avatar.stop()
+  stopWorker?.()
   if (output.active()) output.win.close()
   stopStream(video.srcObject)
 })
@@ -690,7 +745,8 @@ $('save').onclick = () => {
   const c = frame.getContext('2d')
   c.fillStyle = '#16191f'
   c.fillRect(0, 0, frame.width, frame.height)
-  if (scene !== 'board') {
+  if (scene === 'avatar') c.drawImage($('avatar'), 0, 0, frame.width, frame.height)
+  else if (scene !== 'board') {
     const src = scene === 'demo' ? $('demo') : video
     const w = src.videoWidth || src.naturalWidth,
       h = src.videoHeight || src.naturalHeight
@@ -702,7 +758,7 @@ $('save').onclick = () => {
     c.drawImage(src, -frame.width / 2 + (frame.width - w * r) * x, (-h * r) / 2, w * r, h * r)
     c.restore()
   }
-  c.fillStyle = 'rgba(0,0,0,' + $('dim').value / 100 + ')'
+  c.fillStyle = 'rgba(0,0,0,' + Number($('shade').style.opacity) + ')'
   c.fillRect(0, 0, frame.width, frame.height)
   c.drawImage(ink, 0, 0)
   const a = document.createElement('a')
@@ -798,11 +854,11 @@ window.addEventListener('keydown', (e) => {
     color = Object.values(colors)[+key - 1]
     sync()
   }
-  if (key === 'g' && scene === 'camera') {
+  if (key === 'g' && liveCamera()) {
     setTracking(!stopWorker)
     notify(stopWorker ? 'Hand tracking on' : 'Hand tracking paused', 1300)
   }
-  if (key === 'g' && scene !== 'camera' && !presenting) showPanel('gestures')
+  if (key === 'g' && !liveCamera() && !presenting) showPanel('gestures')
   if (key === '?') {
     if (!presenting) showPanel(panel === 'help' ? null : 'help')
   }
@@ -820,6 +876,7 @@ window.addEventListener('keyup', (e) => {
   }
 })
 buildUI()
+$('avatarButton').onclick = openAvatar
 resize()
 devices().catch(() => {})
 // Canvas caches the initial glyphs even after a web font finishes loading.

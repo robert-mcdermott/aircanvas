@@ -2,7 +2,7 @@
 
 ## Set up a call
 
-1. Run `npm start` and open [the studio](http://127.0.0.1:8000). Click **Start camera**. In **Settings**, choose the physical webcam. Selecting OBS Virtual Camera here could create a video feedback loop.
+1. Run `npm start` and open [the studio](http://127.0.0.1:8000). For a real video feed, click **Start camera**. To stay behind an avatar from the beginning, choose **Avatar → Track me** instead. In **Settings**, choose the physical webcam. Selecting OBS Virtual Camera here could create a video feedback loop.
 2. Pick a capture layout. For one screen, **Present** or **F** hides the controls and requests full screen. For a private toolbar, choose **Settings → Open OBS output** and capture the **AirCanvas Output** window. Double-click that window or press **F** inside it for full screen.
 3. In OBS, add a window capture of the chosen browser window. On Mac, use [macOS Screen Capture](https://obsproject.com/kb/macos-screen-capture-source) with **Window Capture** as the method. Turn off **Show cursor**. If necessary, enable the option to show full-screen and hidden windows. Crop any remaining browser chrome and fit the image to the scene.
 4. Check the OBS preview. Use a landscape studio close to the output aspect ratio, ideally 16:9. The separate output fills its window by cropping the edges when aspect ratios differ. Keep important marks away from the edges.
@@ -12,6 +12,26 @@
 Keep the studio open and visible for hand processing. Focus the studio for tool shortcuts. The separate window follows the studio's background, ink and reactions. It excludes menus, editor controls and the hand reticle. Live strokes and recognized letters are visible as you work. Typed labels appear in the separate window when committed.
 
 For a normal camera shot, press **C** to clear ink and **G** to pause active tracking. When finished, stop the OBS virtual camera and click **Stop camera** in AirCanvas. Closing the output window alone leaves the studio running.
+
+## Avatar mode
+
+1. Click **Avatar** in the header. With the camera off, **Try motion** plays a scripted sample. If the camera is already running, the fox takes over immediately.
+2. Click **Track me** and grant camera access. Look straight ahead with your eyes open, mouth relaxed and shoulders visible. Once the panel reports **Tracking face**, click **Set neutral pose**. Repeat after moving your camera. Calibration lasts until you change scenes or restart the camera.
+3. Turn, nod, lean, blink, smile, raise a brow and speak. The mouth follows visible jaw and lip movements. The app does not capture audio. The rate in the panel counts face detections, independently of the OBS video frame rate.
+4. Choose a coat and backdrop. Adjust **Expression** for more or less exaggeration and **Size** and **Position** to leave room for notes. The fingertip follows camera coordinates even when you reposition the fox. Keep your hand clear of your face and use the mirror setting that feels natural.
+5. Close the panel to draw. **G** pauses detailed hand tracking and drawing gestures while face tracking continues. **Low power** lowers resolution and tracking frequency and skips shoulder and elbow detection. Raise one hand at a time for predictable pen control.
+6. Use **Settings → Open OBS output** or **Present** as usual. **Stop camera** leaves the fox in preview mode. To deliberately show real video, choose **Camera** from the scene menu.
+
+The avatar is an illustrated upper-body rig. Its arms are estimates when elbows or wrists are out of frame. Hand occlusion or extreme head turns can interrupt tracking. When the face disappears the fox eases to rest. While Avatar is selected, the camera stays hidden and the OBS window receives the rendered avatar. The PNG export also uses the rendered avatar. The tracker loads local models and keeps the neutral pose in memory.
+
+[Watch the built-in motion preview](images/avatar-motion.mp4)
+
+### Replace the avatar background in OBS
+
+1. Open **Avatar → Backdrop** and choose **Chroma Green** under **OBS Chroma Key**. The other presets are **Chroma Blue** and **Chroma Magenta**. For any other shade, choose **Custom color** and click the swatch.
+2. Capture **AirCanvas Output** in OBS. Put your replacement image or video below the AirCanvas source in the source list.
+3. Add a [Chroma Key filter](https://obsproject.com/kb/chroma-key-filter) to the AirCanvas source. Set **Key Color Type** to the matching preset, or choose **Custom** and enter the displayed hex value. The [OBS presets](https://github.com/obsproject/obs-studio/blob/master/plugins/obs-filters/chroma-key-filter.c) use green `#00FF00`, blue `#0099FF` and magenta `#FF00FF`.
+4. If parts of your ink or avatar disappear, reduce **Similarity** or switch to a color you aren't using. Dimming pauses on key backgrounds so the color stays uniform. Choose **Studio** to restore the gradient and previous dim setting.
 
 ## Get steadier ink
 

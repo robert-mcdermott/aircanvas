@@ -76,11 +76,17 @@ export class HandInput {
 }
 
 // Keep at most one frame in flight, so a slow detector never queues stale input.
-export function track(video, onResult, onError) {
+export function track(
+  video,
+  onResult,
+  onError,
+  { kind = 'hand', twoHands = false, fps = 30, width = 960 } = {},
+) {
   const worker = new Worker(new URL('./tracker.js', import.meta.url))
   let stopped = false,
     frameId,
-    last = -1
+    last = -1,
+    lastTime = -Infinity
   function stop() {
     stopped = true
     cancelAnimationFrame(frameId)
@@ -92,13 +98,22 @@ export function track(video, onResult, onError) {
     onError(reason)
   }
   async function next(time) {
-    if (video.readyState < 2 || video.currentTime === last) {
+    if (video.readyState < 2 || video.currentTime === last || time - lastTime < 1000 / fps - 2) {
       frameId = requestAnimationFrame(next)
       return
     }
     last = video.currentTime
+    lastTime = time
     try {
-      const frame = await createImageBitmap(video)
+      const resize =
+        video.videoWidth > width
+          ? {
+              resizeWidth: width,
+              resizeHeight: Math.round((width * video.videoHeight) / video.videoWidth),
+              resizeQuality: 'low',
+            }
+          : {}
+      const frame = await createImageBitmap(video, resize)
       if (stopped) frame.close()
       else worker.postMessage({ frame, time }, [frame])
     } catch (error) {
@@ -107,10 +122,11 @@ export function track(video, onResult, onError) {
   }
   worker.onmessage = ({ data }) => {
     if (data.error) return fail(data.error)
-    onResult(data.hand)
+    if (stopped) return
+    if (!data.ready) onResult(data.result)
     frameId = requestAnimationFrame(next)
   }
   worker.onerror = (e) => fail(e.message)
-  worker.postMessage('load')
+  worker.postMessage({ kind, twoHands })
   return stop
 }
