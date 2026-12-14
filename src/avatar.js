@@ -2,11 +2,69 @@ import { track } from './hands.js'
 import { rest, drive, ease, facePose, preview, mapLandmarks, smoothBody } from './rig.js'
 import { landscape } from './landscape.js'
 import { fox } from './fox.js'
+import { presenter } from './presenter.js'
+import { peanut } from './peanut.js'
+import { robot } from './robot.js'
 
 const $ = (id) => document.getElementById(id)
 const avatar = $('avatar')
 const ctx = avatar.getContext('2d', { alpha: false })
 const video = $('camera')
+
+const characters = {
+  fox: { name: 'Fox', style: 'coat', render: fox },
+  presenter: { name: 'Presenter', style: 'shirt', render: presenter },
+  peanut: { name: 'Burnt Peanut', style: 'hat', render: peanut },
+  robot: { name: 'Robot', style: 'lights', render: robot },
+}
+
+function setupPicker() {
+  const choice = $('character')
+  if (!Object.hasOwn(characters, choice.value)) choice.value = 'fox'
+  const buttons = []
+  const select = () => {
+    const { name, style } = characters[choice.value]
+    $('avatarTitle').textContent = name + ' avatar'
+    avatar.setAttribute('aria-label', 'Animated ' + name)
+    for (const button of buttons) button.setAttribute('aria-pressed', button.value === choice.value)
+    for (const entry of Object.values(characters))
+      $(entry.style).closest('label').hidden = entry.style !== style
+  }
+  for (const [id, { name, style, render }] of Object.entries(characters)) {
+    const button = document.createElement('button')
+    button.value = id
+    button.setAttribute('aria-label', name)
+    const portrait = document.createElement('canvas')
+    portrait.width = 144
+    portrait.height = 126
+    portrait.setAttribute('aria-hidden', 'true')
+    button.append(portrait, id === 'peanut' ? 'Peanut' : name)
+    button.onclick = () => {
+      choice.value = id
+      choice.dispatchEvent(new Event('change'))
+    }
+    buttons.push(button)
+    $('characters').append(button)
+    const paint = () => {
+      const pen = portrait.getContext('2d')
+      pen.clearRect(0, 0, portrait.width, portrait.height)
+      render(pen, {
+        w: portrait.width,
+        h: portrait.height,
+        framing: id === 'presenter' ? 1.41 : 1.23,
+        offset: 0,
+        t: 0.32,
+        pose: { ...rest, smileLeft: 0.48, smileRight: 0.48, roll: -0.05 },
+        hands: [],
+        [style]: $(style).value,
+      })
+    }
+    $(style).addEventListener('change', paint)
+    paint()
+  }
+  choice.addEventListener('change', select)
+  select()
+}
 
 // All detection is performed against the hidden video. Only the rendered
 // artwork is sent to the output window and to snapshots.
@@ -44,6 +102,7 @@ export class Avatar {
     if (!this.live) this.status(this.demoStart ? 'Motion preview · Camera off' : 'Camera off')
   }
   activate(live) {
+    if (!$('characters').childElementCount) setupPicker()
     this.stop()
     this.active = true
     this.live = live
@@ -184,11 +243,12 @@ export class Avatar {
     const hands = this.live && now - this.handsTime < 180 ? this.hands.map(project) : []
     if (hands.length && this.tip) hands[0][8] = this.tip
     const body = this.body && now - this.bodyTime < 420 ? project(this.body) : null
-    fox(ctx, {
+    const { render, style } = characters[$('character').value]
+    render(ctx, {
       w,
       h,
       pose: this.pose,
-      coat: $('coat').value,
+      [style]: $(style).value,
       offset: +$('avatarOffset').value / 100,
       framing: +$('avatarSize').value / 100,
       body,

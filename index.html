@@ -20,7 +20,7 @@
     <main id="stage" aria-label="Drawing studio">
       <img id="demo" src="./assets/demo.webp" alt="Demo presenter" draggable="false" />
       <video disablepictureinpicture id="camera" muted autoplay playsinline hidden></video>
-      <canvas id="avatar" aria-label="Animated fox" hidden></canvas>
+      <canvas id="avatar" aria-label="Animated avatar" hidden></canvas>
       <div id="shade"></div>
       <canvas id="ink" aria-label="Drawing canvas"></canvas>
       <canvas id="effects" aria-hidden="true"></canvas>
@@ -75,7 +75,9 @@
           <button id="useCamera"><svg data-icon="video"></svg>Camera</button>
         </section>
         <section class="panel glass" id="avatarPanel" hidden>
-          <h2>Fox avatar</h2>
+          <h2><span id="avatarTitle">Avatar</span></h2>
+          <input type="hidden" id="character" value="fox" />
+          <div id="characters" role="group" aria-label="Choose an avatar"></div>
           <p id="faceStatus" role="status">Camera off</p>
           <div class="row">
             <button id="connectAvatar"><svg data-icon="video"></svg>Track me</button>
@@ -90,6 +92,26 @@
               <option value="ember">Ember</option>
               <option value="frost">Arctic</option>
               <option value="dusk">Midnight</option>
+            </select></label
+          >
+          <label
+            >Shirt<select id="shirt">
+              <option value="azure">Azure blue</option>
+              <option value="sky">Sky blue</option>
+              <option value="navy">Navy blue</option>
+            </select></label
+          >
+          <label
+            >Hat<select id="hat">
+              <option value="propeller">Propeller</option>
+              <option value="cowboy">Cowboy</option>
+            </select></label
+          >
+          <label
+            >Lights<select id="lights">
+              <option value="aqua">Aqua</option>
+              <option value="amber">Amber</option>
+              <option value="violet">Violet</option>
             </select></label
           >
           <label

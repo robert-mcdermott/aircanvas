@@ -782,7 +782,35 @@ p:last-child {
 #avatarPanel {
   right: var(--edge);
   top: calc(var(--edge) + 54px);
-  width: 286px;
+  width: 310px;
+}
+#characters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 12px;
+}
+#characters button {
+  flex-direction: column;
+  padding: 0 0 5px;
+  height: auto;
+  background: #ffffff09;
+  font-size: clamp(9px, 2.8vw, 11px);
+  gap: 4px;
+  overflow: hidden;
+}
+#characters canvas {
+  width: 100%;
+  background: linear-gradient(140deg, #444860, #242738);
+  touch-action: pan-y;
+}
+#characters button:hover {
+  background: #ffffff1f;
+}
+#characters button[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: currentColor;
+  background: #143431;
 }
 #faceStatus {
   color: var(--mint);

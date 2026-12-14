@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { character } from '../src/character.js'
 import { facePose, drive, rest, ease, drawingFirst, smoothBody, mapLandmarks } from '../src/rig.js'
 
 function face(scores = {}, roll = 0) {
@@ -83,4 +84,40 @@ test('reordered hands retain the drawing wrist and project into the mirrored can
   const [point] = mapLandmarks(a, { videoWidth: 1280, videoHeight: 720 }, 640, 360, true)
   assert.equal(point.x, 480)
   assert.equal(point.y, 180)
+})
+
+test('the shared avatar frame keeps the head in view without moving the drawing hand', () => {
+  const tip = { x: 76, y: 191 }
+  const frame = {
+    w: 390,
+    h: 844,
+    t: 0,
+    framing: 1.25,
+    offset: 0.3,
+    pose: { ...rest, zoom: 1.28, x: 1.4 },
+    hands: [[...Array(8), tip]],
+  }
+  const right = character({}, frame)
+  const left = character({}, { ...frame, offset: -0.3, pose: { ...frame.pose, x: -1.4 } })
+  assert.ok(left.cx > 0 && left.cx < frame.w / 2)
+  assert.equal(right.cx, frame.w - left.cx)
+  assert.deepEqual(right.hands[0][8], { x: 76, y: 191 })
+  assert.equal(left.hands[0][8], tip)
+})
+
+test('shoulder tilt is independent of detector order and leaves the landmarks in place', () => {
+  const body = [
+    { x: 540, y: 620 },
+    { x: 840, y: 560 },
+    { x: 400, y: 680 },
+    { x: 920, y: 660 },
+  ]
+  const frame = { w: 1280, h: 720, t: 0, framing: 1, offset: 0, pose: rest, body }
+  const mirrored = [body[1], body[0], body[3], body[2]]
+  const a = character({}, frame)
+  const b = character({}, { ...frame, body: mirrored })
+  assert.ok(a.slope < 0)
+  for (const key of ['bx', 'by', 'slope']) assert.equal(a[key], b[key])
+  assert.equal(mirrored[0], body[1])
+  assert.equal(mirrored[2], body[3])
 })

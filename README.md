@@ -21,7 +21,7 @@ Open [AirCanvas on localhost](http://127.0.0.1:8000) in desktop Chrome or Edge. 
 
 ## Avatar mode
 
-Select **Avatar → Track me** to present as an animated fox. Look straight ahead and click **Set neutral pose**. The fox follows your head, eyes, brows, mouth and upper body while drawing and effects remain available. Try **Avatar → Try motion** with the camera off for a [six-second sample](docs/images/avatar-motion.mp4). See the [avatar guide](docs/USAGE.md#avatar-mode) for calibration and performance tips.
+Open **Avatar** to choose Fox, Presenter, Burnt Peanut or Robot. Use **Try motion** with the camera off, or click **Track me**, look straight ahead and click **Set neutral pose**. You can switch characters while drawing without losing calibration. See the [avatar guide](docs/USAGE.md#avatar-mode) for styles and tracking tips, or [watch the fox preview](docs/images/avatar-motion.mp4).
 
 ## Tools
 
