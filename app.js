@@ -27,7 +27,7 @@ const colors = {
 const sizes = [3, 6, 11, 18]
 const dwell = new Dwell()
 preferences()
-const output = new Output()
+const output = new Output($('outputStatus'))
 const avatar = new Avatar(output)
 const fx = effects($('effects').getContext('2d'), Object.values(colors), output)
 const tools = {
@@ -508,7 +508,14 @@ function handFrame(results) {
   if (!result) return
   const { pos, down, trigger, show } = result
   if (avatar.active && pos) avatar.setHands(hands, pos)
-  const aiming = !presenting && method !== 'point' && $('dwell').checked && result.pointing && !down && !draft
+  const aiming =
+    !document.hidden &&
+    !presenting &&
+    method !== 'point' &&
+    $('dwell').checked &&
+    result.pointing &&
+    !down &&
+    !draft
   dwell.update(aiming ? pos : null)
   if (trigger) fx.burst(trigger, pos)
   if (!down) {
@@ -542,7 +549,7 @@ function setTracking(on) {
     notify('Tracking unavailable. Mouse and touch still work.')
   }
   try {
-    stopWorker = track(video, handFrame, failed, { twoHands: avatar.active })
+    stopWorker = track(video, handFrame, failed, { frames: output.frames, twoHands: avatar.active })
   } catch (error) {
     failed(error)
   }
@@ -771,6 +778,8 @@ function present(on) {
   if (on) document.activeElement?.blur()
   resetHand()
   presenting = on
+  output.frames.presenting = on
+  output.frames.reschedule()
   $('stage').classList.toggle('present', on)
   render()
 }

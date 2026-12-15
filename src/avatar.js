@@ -121,7 +121,7 @@ export class Avatar {
     this.stopFace = this.stopBody = null
   }
   stop() {
-    cancelAnimationFrame(this.frame)
+    this.output.frames.cancel(this.frame)
     this.stopModels()
     this.active = this.live = false
     this.hands = []
@@ -165,7 +165,7 @@ export class Avatar {
           } else if (!this.face) this.status('Looking for your face…')
         },
         failed,
-        { kind: 'face', width: economy ? 512 : 800, fps: economy ? 15 : 30 },
+        { frames: this.output.frames, kind: 'face', width: economy ? 512 : 800, fps: economy ? 15 : 30 },
       )
     } catch (error) {
       failed(error)
@@ -185,7 +185,7 @@ export class Avatar {
             this.bodyTime = now
           },
           poseFailed,
-          { kind: 'pose', width: 512, fps: 12 },
+          { frames: this.output.frames, kind: 'pose', width: 512, fps: 12 },
         )
       } catch (error) {
         poseFailed(error)
@@ -210,7 +210,7 @@ export class Avatar {
   }
   draw(now) {
     if (!this.active) return
-    this.frame = requestAnimationFrame((t) => this.draw(t))
+    this.frame = this.output.frames.request((t) => this.draw(t))
     const dt = now - (this.last || 0)
     if (this.background && dt < ($('economy').checked ? 48 : 30)) return
     this.last = now

@@ -5,7 +5,7 @@ export function effects(ctx, colors, output) {
     cursor,
     sentEffects = false
   function schedule() {
-    if (!scheduled) requestAnimationFrame(draw)
+    if (!scheduled) output.frames.request(draw)
     scheduled = true
   }
   function draw(now) {

@@ -9,9 +9,17 @@
 5. In OBS, click [Start Virtual Camera](https://obsproject.com/kb/virtual-camera-guide). In [Teams device settings](https://support.microsoft.com/en-us/teams/calls-devices/manage-your-call-settings-in-microsoft-teams), choose **OBS Virtual Camera** under **Video settings → Camera**. Keep your usual microphone selected. Turn off Teams backgrounds and blur if they obscure ink.
 6. Type a short label like TEST and check that it reads correctly in OBS. AirCanvas mirrors the webcam by default and keeps lettering readable. Avoid flipping the entire image in OBS. If only your Teams preview reads backward, check the Teams self-view mirror setting.
 
-Keep the studio open and visible for hand processing. Focus the studio for tool shortcuts. The separate window follows the studio's background, ink and reactions. It excludes menus, editor controls and the hand reticle. Live strokes and recognized letters are visible as you work. Typed labels appear in the separate window when committed.
+Keep the studio open and leave **AirCanvas Output** visible, ideally on a second display. Teams can have keyboard focus. Focus the studio for shortcuts. The separate window follows the studio's background, ink and reactions. It excludes menus, editor controls and the hand reticle. Live strokes and recognized letters are visible as you work. Typed labels appear in the separate window when committed.
 
 For a normal camera shot, press **C** to clear ink and **G** to pause active tracking. When finished, stop the OBS virtual camera and click **Stop camera** in AirCanvas. Closing the output window alone leaves the studio running.
+
+### If the picture freezes
+
+Open **Settings** in the studio. Below **Open OBS output**, AirCanvas shows the browser's camera playback or avatar drawing rate and the most recent interruption while that output window has been open. The rate describes the browser only. An avatar can still animate at rest when tracking is lost, so check **Avatar → Tracking face** too.
+
+1. Move your head and compare **AirCanvas Output**, the OBS preview and the meeting preview. If the output is frozen, bring it back into view. AirCanvas uses the visible output window to drive tracking and animation when the studio is hidden. If both windows are hidden, the [browser can throttle timers](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) or stop painting. Keep the captured window unminimized.
+2. If camera playback pauses, AirCanvas tries to resume the existing stream. If **Camera input stalled** persists, check the physical camera and stop and restart it in the studio. To reduce load, try **G** to pause hand tracking, **Avatar → Low power** for avatars, and a 1280 × 720 OBS scene at 30 fps.
+3. If the output moves but OBS is frozen, reselect **AirCanvas Output** in the OBS capture source. On macOS use **macOS Screen Capture → Window Capture**. If the OBS preview moves but the meeting is frozen, restart the OBS virtual camera and reselect it in the meeting app.
 
 ## Avatar mode
 
